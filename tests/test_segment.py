@@ -393,3 +393,23 @@ def test_align_bottom():
         [Segment("   ", Style())],
         [Segment("X")],
     ]
+
+
+@pytest.mark.parametrize("text", ["⌨️  x", "X🇸🇪Y", "a👩‍💻b"])
+def test_split_cells_inside_grapheme(text: str) -> None:
+    """A cut inside a multi-codepoint grapheme keeps the cell length of both sides."""
+    segment = Segment(text)
+    for position in range(0, segment.cell_length + 1):
+        left, right = segment.split_cells(position)
+        assert cell_len(left.text) == position
+        assert cell_len(right.text) == segment.cell_length - position
+
+
+def test_divide_inside_grapheme() -> None:
+    """One part per cut, even when a cut falls inside a multi-codepoint grapheme."""
+    segments = [Segment("⌨️  x")]
+    assert list(Segment.divide(segments, [1, 5, 5])) == [
+        [Segment(" ")],
+        [Segment("   x")],
+        [],
+    ]
